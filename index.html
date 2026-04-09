@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>NovaBuilder X</title>
+<style>
+body{margin:0;font-family:Arial;background:#0f172a;color:white}
+#login,#home,#editor{display:none}
+#login{display:block;text-align:center;padding:50px}
+button{padding:10px;margin:5px;border:none;border-radius:6px;background:#00ffcc}
+#container{display:flex;height:100vh}
+#sidebar{width:250px;background:#111;padding:10px}
+#preview{flex:1;background:white;color:black}
+textarea{width:100%;height:120px}
+</style>
+</head>
+
+<body>
+
+<!-- LOGIN -->
+<div id="login">
+<h1>NovaBuilder X</h1>
+<input id="user" placeholder="Username"><br>
+<button onclick="login()">Enter</button>
+</div>
+
+<!-- HOME -->
+<div id="home">
+<h2 id="welcome"></h2>
+<button onclick="start('web')">Website</button>
+<button onclick="start('app')">App</button>
+<button onclick="start('game')">3D Game</button>
+<button onclick="loadProject()">Load Project</button>
+</div>
+
+<!-- EDITOR -->
+<div id="editor">
+<div id="container">
+
+<div id="sidebar">
+<h3>NovaLang</h3>
+<textarea id="code"></textarea>
+<input type="file" id="file"><br>
+
+<button onclick="run()">Run</button>
+<button onclick="save()">Save</button>
+<button onclick="publish()">Publish</button>
+<button onclick="back()">Back</button>
+</div>
+
+<div id="preview"></div>
+
+</div>
+</div>
+
+<script>
+
+let mode="";
+let imgURL="";
+let player;
+
+function login(){
+let u=document.getElementById("user").value;
+if(!u){alert("enter name");return;}
+localStorage.setItem("novaUser",u);
+document.getElementById("login").style.display="none";
+document.getElementById("home").style.display="block";
+document.getElementById("welcome").innerText="Welcome "+u;
+}
+
+function start(m){
+mode=m;
+document.getElementById("home").style.display="none";
+document.getElementById("editor").style.display="block";
+}
+
+function back(){
+editor.style.display="none";
+home.style.display="block";
+}
+
+// image
+file.onchange=e=>{
+imgURL=URL.createObjectURL(e.target.files[0]);
+};
+
+// RUN
+function run(){
+let code=document.getElementById("code").value;
+
+// block other language
+if(code.includes("{")||code.includes("print")||code.includes("console")){
+alert("Only NovaLang allowed");
+return;
+}
+
+let lines=code.split("\n");
+let out="";
+
+preview.innerHTML="";
+
+lines.forEach(l=>{
+let p=l.split(" ");
+
+if(p[0]=="text") out+="<p>"+p.slice(1).join(" ")+"</p>";
+if(p[0]=="button") out+="<button>"+p.slice(1).join(" ")+"</button>";
+if(p[0]=="image") out+="<img src='"+imgURL+"' width=150>";
+
+if(mode=="app"){
+if(p[0]=="input") out+="<input placeholder='"+p.slice(1).join(" ")+"'><br>";
+}
+
+if(mode=="game"){
+if(p[0]=="character"){
+preview.innerHTML="<div id='player' style='width:50px;height:50px;background:red;position:absolute'></div>";
+player=document.getElementById("player");
+}
+if(p[0]=="background"){
+preview.style.background="black";
+}
+}
+
+});
+
+if(mode!="game") preview.innerHTML=out;
+}
+
+// movement
+document.addEventListener("keydown",e=>{
+if(!player) return;
+let top=player.offsetTop;
+let left=player.offsetLeft;
+
+if(e.key=="ArrowUp") player.style.top=(top-10)+"px";
+if(e.key=="ArrowDown") player.style.top=(top+10)+"px";
+if(e.key=="ArrowLeft") player.style.left=(left-10)+"px";
+if(e.key=="ArrowRight") player.style.left=(left+10)+"px";
+});
+
+// save
+function save(){
+let code=document.getElementById("code").value;
+localStorage.setItem("novaProject",code);
+alert("Saved!");
+}
+
+// load
+function loadProject(){
+let code=localStorage.getItem("novaProject");
+if(!code){alert("No project");return;}
+document.getElementById("home").style.display="none";
+document.getElementById("editor").style.display="block";
+document.getElementById("code").value=code;
+}
+
+// publish
+function publish(){
+let html=preview.innerHTML;
+let blob=new Blob([html],{type:"text/html"});
+let a=document.createElement("a");
+a.href=URL.createObjectURL(blob);
+a.download="nova.html";
+a.click();
+alert("Upload to hosting for link");
+}
+
+</script>
+
+</body>
+</html>
